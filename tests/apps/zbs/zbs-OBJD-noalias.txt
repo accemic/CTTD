@@ -1,0 +1,45 @@
+
+zbs.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00001000 <_start>:
+    1000:	00000293          	addi	x5,x0,0
+    1004:	00300393          	addi	x7,x0,3
+
+00001008 <loop>:
+    1008:	28d29293          	bseti	x5,x5,0xd
+    100c:	48d2d313          	bexti	x6,x5,0xd
+    1010:	06030463          	beq	x6,x0,1078 <fail>
+    1014:	48d29293          	bclri	x5,x5,0xd
+    1018:	68429293          	binvi	x5,x5,0x4
+    101c:	287292b3          	bset	x5,x5,x7
+    1020:	487292b3          	bclr	x5,x5,x7
+    1024:	687292b3          	binv	x5,x5,x7
+    1028:	4872d333          	bext	x6,x5,x7
+    102c:	04030663          	beq	x6,x0,1078 <fail>
+    1030:	6872d293          	brev8	x5,x5
+    1034:	fff38393          	addi	x7,x7,-1
+    1038:	fc0398e3          	bne	x7,x0,1008 <loop>
+    103c:	00100513          	addi	x10,x0,1
+    1040:	00200593          	addi	x11,x0,2
+    1044:	fff00613          	addi	x12,x0,-1
+    1048:	02b50863          	beq	x10,x11,1078 <fail>
+    104c:	02a51663          	bne	x10,x10,1078 <fail>
+    1050:	02a5c463          	blt	x11,x10,1078 <fail>
+    1054:	02b55263          	bge	x10,x11,1078 <fail>
+    1058:	02a66063          	bltu	x12,x10,1078 <fail>
+    105c:	00a05e63          	bge	x0,x10,1078 <fail>
+    1060:	00065c63          	bge	x12,x0,1078 <fail>
+    1064:	00054a63          	blt	x10,x0,1078 <fail>
+    1068:	00c04863          	blt	x0,x12,1078 <fail>
+    106c:	00a67463          	bgeu	x12,x10,1074 <loop+0x6c>
+    1070:	0080006f          	jal	x0,1078 <fail>
+    1074:	0080006f          	jal	x0,107c <done>
+
+00001078 <fail>:
+    1078:	0000006f          	jal	x0,1078 <fail>
+
+0000107c <done>:
+    107c:	0000006f          	jal	x0,107c <done>
