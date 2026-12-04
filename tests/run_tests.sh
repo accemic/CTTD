@@ -139,3 +139,65 @@ for opt in "-cs 0 -rpt 0" "-cs 8 -rpt 2"; do
 	$Cttd -diff -pconly "$T1Dir/test-PCONLY.txt" -pcout "$T1PcOut" >/dev/null
 	echo "t1 round-trip ($opt) OK."
 done
+
+#############################################################################
+# 5. Bit-manipulation ops are not branches (-conv -objd)
+#
+# apps/zbs/zbs.S interleaves every Zbs instruction (bset/bclr/binv/bext,
+# register and immediate form) and Zbkb brev8 -- linear instructions whose
+# mnemonics start with 'b' -- with every conditional-branch spelling objdump
+# prints. The program is dumped twice: 'objdump -d' (with aliases, where the
+# Zbs immediate forms lose their 'i': "bset t0,t0,0xd") and
+# 'objdump -d -M no-aliases,numeric'. Both dumps must convert to the same
+# golden pcinfo, and the program must survive an encode -> decode round-trip
+# against its execution trace (zbs.pconly, cross-checked under qemu).
+# Before the fix the first dump failed with error #43 and the second with #33.
+#############################################################################
+
+ZbsDir=apps/zbs
+ZbsPcInfo="$TmpDir/zbs.pcinfo"
+ZbsPcSeq="$TmpDir/zbs.pcseq"
+
+for dump in zbs-OBJD.txt zbs-OBJD-noalias.txt; do
+	if ! out=$($Cttd -conv -objd "$ZbsDir/$dump" -pcinfo "$ZbsPcInfo"); then
+		echo "$out"
+		echo "Test failed. -conv -objd rejected $dump."
+		exit 1
+	fi
+	compare_files "$ZbsPcInfo" "$ZbsDir/zbs.pcinfo" "Zbs pcinfo ($dump)"
+done
+
+$Cttd -conv -pcinfo "$ZbsPcInfo" -pconly "$ZbsDir/zbs.pconly" -pcseq "$ZbsPcSeq" >/dev/null
+
+for opt in "-nobhm" "-cs 0 -rpt 0" "-cs 8 -rpt 2"; do
+	ZbsNex="$TmpDir/zbs.nex"
+	ZbsPcOut="$TmpDir/zbs.pcout"
+	$Cttd -enco "$ZbsPcSeq" -nex "$ZbsNex" $opt >/dev/null
+	$Cttd -deco "$ZbsNex" -pcinfo "$ZbsPcInfo" -pcout "$ZbsPcOut" -none >/dev/null
+	$Cttd -diff -pconly "$ZbsDir/zbs.pconly" -pcout "$ZbsPcOut" >/dev/null
+	echo "Zbs round-trip ($opt) OK."
+done
+
+#############################################################################
+# 6. Andes vendor instructions (-conv -objd)
+#
+# The Andes branches bbc/bbs/beqc/bnec must convert as branches, the Andes
+# bfoz/bfos and P-extension bitrev/bitrevi/bpick as linear instructions. Andes
+# toolchains up to v5.3 print the XAndesPerf instructions unprefixed ("bbc"),
+# from v5.4 on with the vendor prefix ("nds.bbc"); both dumps must convert to
+# the same golden pcinfo. No toolchain available here assembles these
+# extensions, so the dumps are hand-written fixtures; their headers say how
+# the encodings were derived.
+#############################################################################
+
+AndesDir=apps/andes
+AndesPcInfo="$TmpDir/andes.pcinfo"
+
+for dump in andes-v5.3-OBJD.txt andes-v5.4-OBJD.txt; do
+	if ! out=$($Cttd -conv -objd "$AndesDir/$dump" -pcinfo "$AndesPcInfo"); then
+		echo "$out"
+		echo "Test failed. -conv -objd rejected $dump."
+		exit 1
+	fi
+	compare_files "$AndesPcInfo" "$AndesDir/andes.pcinfo" "Andes pcinfo ($dump)"
+done

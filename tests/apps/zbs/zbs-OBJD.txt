@@ -1,0 +1,45 @@
+
+zbs.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00001000 <_start>:
+    1000:	00000293          	li	t0,0
+    1004:	00300393          	li	t2,3
+
+00001008 <loop>:
+    1008:	28d29293          	bset	t0,t0,0xd
+    100c:	48d2d313          	bext	t1,t0,0xd
+    1010:	06030463          	beqz	t1,1078 <fail>
+    1014:	48d29293          	bclr	t0,t0,0xd
+    1018:	68429293          	binv	t0,t0,0x4
+    101c:	287292b3          	bset	t0,t0,t2
+    1020:	487292b3          	bclr	t0,t0,t2
+    1024:	687292b3          	binv	t0,t0,t2
+    1028:	4872d333          	bext	t1,t0,t2
+    102c:	04030663          	beqz	t1,1078 <fail>
+    1030:	6872d293          	brev8	t0,t0
+    1034:	fff38393          	add	t2,t2,-1
+    1038:	fc0398e3          	bnez	t2,1008 <loop>
+    103c:	00100513          	li	a0,1
+    1040:	00200593          	li	a1,2
+    1044:	fff00613          	li	a2,-1
+    1048:	02b50863          	beq	a0,a1,1078 <fail>
+    104c:	02a51663          	bne	a0,a0,1078 <fail>
+    1050:	02a5c463          	blt	a1,a0,1078 <fail>
+    1054:	02b55263          	bge	a0,a1,1078 <fail>
+    1058:	02a66063          	bltu	a2,a0,1078 <fail>
+    105c:	00a05e63          	blez	a0,1078 <fail>
+    1060:	00065c63          	bgez	a2,1078 <fail>
+    1064:	00054a63          	bltz	a0,1078 <fail>
+    1068:	00c04863          	bgtz	a2,1078 <fail>
+    106c:	00a67463          	bgeu	a2,a0,1074 <loop+0x6c>
+    1070:	0080006f          	j	1078 <fail>
+    1074:	0080006f          	j	107c <done>
+
+00001078 <fail>:
+    1078:	0000006f          	j	1078 <fail>
+
+0000107c <done>:
+    107c:	0000006f          	j	107c <done>

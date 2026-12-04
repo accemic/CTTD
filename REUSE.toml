@@ -13,7 +13,9 @@ SPDX-PackageDownloadLocation = "https://github.com/accemic/CTTD"
 # Repository metadata and the test fixtures generated at Accemic.
 [[annotations]]
 path = [".gitignore", ".github/CODEOWNERS", "tests/ctxp/**", "tests/apps/roundtrip/roundtrip-OBJD.txt",
-        "tests/apps/roundtrip/roundtrip.pcinfo", "tests/apps/roundtrip/roundtrip.pconly"]
+        "tests/apps/roundtrip/roundtrip.pcinfo", "tests/apps/roundtrip/roundtrip.pconly",
+        "tests/apps/zbs/zbs-OBJD.txt", "tests/apps/zbs/zbs-OBJD-noalias.txt",
+        "tests/apps/zbs/zbs.pcinfo", "tests/apps/zbs/zbs.pconly", "tests/apps/andes/andes.pcinfo"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Accemic Technologies GmbH"
 SPDX-License-Identifier = "ISC"

@@ -160,6 +160,8 @@ Run the regression suite with [tests/run_tests.sh](tests/run_tests.sh) (needs on
 - **Assembler round-trip** — a tiny hand-written RISC-V program ([tests/apps/roundtrip/roundtrip.S](tests/apps/roundtrip/roundtrip.S)) is converted to a trace by the encoder, decoded again, and the decoded PC stream is checked byte-for-byte against the original execution. Repeated for several encoder compression levels.
 - **CTTE capture regression** — real Nexus traces captured from the open [CEDARtools.TraceEncoder](https://github.com/accemic/TraceEncoder) testbenches (`combined` and `csr_cap`) are decoded to CTXP and compared against golden references cross-checked against the testbenches' own expected output.
 - **`examples/t1` round-trip** — the 164959-instruction upstream example program is encoded with branch-history messages (`-cs 0 -rpt 0`, `-cs 8 -rpt 2`) and decoded back; its full-width histories cover the stop-bit path that the short program above cannot reach.
+- **Bit-manipulation ops are not branches** — [tests/apps/zbs/zbs.S](tests/apps/zbs/zbs.S) mixes the Zbs single-bit instructions and Zbkb `brev8`, whose mnemonics start with `b` like a branch, with every conditional-branch form objdump prints. Its plain `objdump -d` and `-M no-aliases,numeric` dumps must both convert (`-conv -objd`) to the same golden pcinfo, and the program must survive the encode → decode round-trip.
+- **Andes vendor instructions** — hand-written objdump fixtures under [tests/apps/andes/](tests/apps/andes/) in both Andes toolchain formats (unprefixed `bbc` up to v5.3, `nds.bbc` from v5.4) check that the Andes branches `bbc/bbs/beqc/bnec` convert as branches and `bfoz/bfos/bitrev/bitrevi/bpick` as linear instructions.
 
 ## Related repositories
 
