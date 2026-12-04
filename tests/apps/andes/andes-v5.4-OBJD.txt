@@ -1,0 +1,44 @@
+# SPDX-FileCopyrightText: 2026 Accemic Technologies GmbH
+# SPDX-License-Identifier: ISC
+#
+# Hand-written regression fixture for 'cttd -conv -objd' (tests/run_tests.sh).
+# No RISC-V toolchain in reach of this repository assembles the Andes XAndesPerf
+# or P extensions, so this file reproduces what the Andes toolchain's objdump
+# prints for such a program. Encodings follow andestech/binutils
+# (include/opcode/riscv-opc.h MATCH_*/MASK_*, include/opcode/riscv.h
+# ENCODE_STYPE_IMM10/TYPE_CIMM6/STYPE_IMM7), operand printing follows
+# opcodes/riscv-dis.c of the release named below.
+#
+# Branches: bbc, bbs, beqc, bnec. Not branches: bfoz, bfos, bitrev, bitrevi, bpick.
+# The converter skips every line that does not start with an address,
+# so these comment lines do not reach the pcinfo.
+#
+# Format: Andes toolchain from v5.4 (ast-v5_4_2-release-v5): XAndesPerf as nds.bbc, ...
+
+andes.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00001000 <_start>:
+    1000:	00500513          	li	a0,5
+    1004:	0015745b          	nds.bbc	a0,1,100c <_start+0xc>
+    1008:	0340006f          	j	103c <fail>
+    100c:	4025745b          	nds.bbs	a0,2,1014 <_start+0x14>
+    1010:	02c0006f          	j	103c <fail>
+    1014:	0055545b          	nds.beqc	a0,5,101c <_start+0x1c>
+    1018:	0240006f          	j	103c <fail>
+    101c:	0255605b          	nds.bnec	a0,5,103c <fail>
+    1020:	080525db          	nds.bfoz	a1,a0,2,0
+    1024:	0815365b          	nds.bfos	a2,a0,2,1
+    1028:	e6b506ff          	bitrev	a3,a0,a1
+    102c:	e82506ff          	bitrevi	a3,a0,2
+    1030:	d8b5277f          	bpick	a4,a0,a1,a2
+    1034:	0055e45b          	nds.bnec	a1,5,103c <fail>
+    1038:	0080006f          	j	1040 <done>
+
+0000103c <fail>:
+    103c:	0000006f          	j	103c <fail>
+
+00001040 <done>:
+    1040:	0000006f          	j	1040 <done>

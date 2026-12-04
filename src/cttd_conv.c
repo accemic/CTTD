@@ -64,17 +64,23 @@ static Nexus_TypeAddr GetParAddr(const char *l)
   return addr;
 }
 
-/* A conditional branch: beq/bne/blt/bge/bltu/bgeu and the pseudos objdump prints for them
- * (beqz/bnez/blez/bgez/bltz/bgtz/bgt/ble/bgtu/bleu) -- all have 'e', 'n', 'l' or 'g' as the
- * second letter. The bit-manipulation ops that also start with 'b' (Zbs bset/bclr/binv/bext,
- * Zbb/Zbkb brev8, bclmul, ...) do not, except bext, which is told apart from beq* by its
+/* A conditional branch, as objdump prints it:
+ *   beq/bne/blt/bge/bltu/bgeu and the pseudos beqz/bnez/blez/bgez/bltz/bgtz
+ *   (bgt/ble/bgtu/bleu are assembler-only: objdump prints blt/bge/bltu/bgeu),
+ *   Zibi beqi/bnei,
+ *   Andes XAndesPerf bbc/bbs/beqc/bnec (Andes toolchains from v5.4 print them as nds.bbc, ...)
+ * -- all have 'e', 'n', 'l', 'g' or 'b' as the second letter. The other ops that start with
+ * 'b' do not: Zbs bset/bclr/binv/bext, Zbkb brev8, Andes bfos/bfoz, Andes P-extension
+ * bitrev/bitrevi/bpick. The one exception is bext, which is told apart from beq* by its
  * third letter. Checking instr[4] != 'i' is not enough: objdump prints bseti/bclri/binvi/bexti
  * without the 'i' (e.g. "bset a5,a5,0x2d"), so the immediate would be read as a branch target. */
 static int IsCondBranch(const char *instr)
 {
+  if (strncmp(instr, "nds.", 4) == 0) instr += 4;     /* Andes vendor prefix */
   if (instr[0] != 'b') return 0;
   if (instr[1] == 'e' && instr[2] == 'x') return 0;   /* bext, bexti */
-  return instr[1] == 'e' || instr[1] == 'n' || instr[1] == 'l' || instr[1] == 'g';
+  return instr[1] == 'e' || instr[1] == 'n' || instr[1] == 'l' || instr[1] == 'g'
+      || instr[1] == 'b';                              /* Andes bbc, bbs */
 }
 
 int ConvRtlTrace(FILE *fIn, FILE *fOut)

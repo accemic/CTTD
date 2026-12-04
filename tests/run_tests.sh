@@ -177,3 +177,27 @@ for opt in "-nobhm" "-cs 0 -rpt 0" "-cs 8 -rpt 2"; do
 	$Cttd -diff -pconly "$ZbsDir/zbs.pconly" -pcout "$ZbsPcOut" >/dev/null
 	echo "Zbs round-trip ($opt) OK."
 done
+
+#############################################################################
+# 6. Andes vendor instructions (-conv -objd)
+#
+# The Andes branches bbc/bbs/beqc/bnec must convert as branches, the Andes
+# bfoz/bfos and P-extension bitrev/bitrevi/bpick as linear instructions. Andes
+# toolchains up to v5.3 print the XAndesPerf instructions unprefixed ("bbc"),
+# from v5.4 on with the vendor prefix ("nds.bbc"); both dumps must convert to
+# the same golden pcinfo. No toolchain available here assembles these
+# extensions, so the dumps are hand-written fixtures; their headers say how
+# the encodings were derived.
+#############################################################################
+
+AndesDir=apps/andes
+AndesPcInfo="$TmpDir/andes.pcinfo"
+
+for dump in andes-v5.3-OBJD.txt andes-v5.4-OBJD.txt; do
+	if ! out=$($Cttd -conv -objd "$AndesDir/$dump" -pcinfo "$AndesPcInfo"); then
+		echo "$out"
+		echo "Test failed. -conv -objd rejected $dump."
+		exit 1
+	fi
+	compare_files "$AndesPcInfo" "$AndesDir/andes.pcinfo" "Andes pcinfo ($dump)"
+done
